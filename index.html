@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Background Remover</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary-pink: #ff2a6d;
+            --light-pink: #ff8fab;
+            --neon-blue: #05d9e8;
+            --dark-blue: #01012b;
+            --neon-purple: #d1b6e1;
+            --light-bg: #fff5f7;
+            --text-color: #333;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Landing Page Styles */
+        .landing-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--light-bg) 0%, #ffe6f0 100%);
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .landing-page::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary-pink) 0%, transparent 70%);
+            top: -150px;
+            right: -100px;
+            opacity: 0.3;
+        }
+        
+        .landing-page::after {
+            content: '';
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--neon-blue) 0%, transparent 70%);
+            bottom: -100px;
+            left: -100px;
+            opacity: 0.3;
+        }
+        
+        .logo {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, var(--primary-pink), var(--neon-blue));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(255, 42, 109, 0.3);
+            z-index: 1;
+        }
+        
+        .tagline {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            color: var(--dark-blue);
+            max-width: 600px;
+            z-index: 1;
+        }
+        
+        .get-started-btn {
+            background: linear-gradient(to right, var(--primary-pink), var(--light-pink));
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.4rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(255, 42, 109, 0.4);
+            z-index: 1;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        
+        .get-started-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(255, 42, 109, 0.6);
+        }
+        
+        /* Main App Styles (hidden initially) */
+        .main-app {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(to right, var(--dark-blue), #1a1a5e);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .app-logo {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary-pink), var(--neon-blue));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+        
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            padding: 8px 15px;
+            border-radius: 5px;
+        }
+        
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--neon-blue);
+        }
+        
+        .active {
+            color: var(--neon-blue);
+            border-bottom: 2px solid var(--neon-blue);
+        }
+        
+        /* Login Page */
+        .login-page {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--light-bg) 0%, #ffe6f0 100%);
+        }
+        
+        .login-container {
+            background-color: white;
+            border-radius: 20px;
+            padding: 50px;
+            box-shadow: 0 15px 35px rgba(255, 42, 109, 0.15);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            border: 1px solid rgba(255, 143, 171, 0.3);
+        }
+        
+        .login-title {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--primary-pink), var(--neon-blue));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .login-subtitle {
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+        
+        .login-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            width: 100%;
+            padding: 18px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .google-btn {
+            background-color: #fff;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+        
+        .facebook-btn {
+            background-color: #1877f2;
+            color: white;
+            border: 2px solid #1877f2;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .google-btn:hover {
+            border-color: var(--primary-pink);
+        }
+        
+        .back-btn {
+            margin-top: 30px;
+            background: transparent;
+            border: none;
+            color: var(--primary-pink);
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        
+        /* Remove BG Page */
+        .remove-bg-page {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            flex: 1;
+        }
+        
+        .page-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--primary-pink), var(--neon-blue));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+        }
+        
+        .page-subtitle {
+            color: #666;
+            margin-bottom: 40px;
+            text-align: center;
+            max-width: 600px;
+        }
+        
+        .upload-area {
+            border: 3px dashed var(--light-pink);
+            border-radius: 20px;
+            padding: 60px 40px;
+            width: 100%;
+            max-width: 700px;
+            text-align: center;
+            background-color: rgba(255, 143, 171, 0.05);
+            margin-bottom: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary-pink);
+            background-color: rgba(255, 143, 171, 0.1);
+        }
+        
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--primary-pink);
+            margin-bottom: 20px;
+        }
+        
+        .upload-text {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--dark-blue);
+        }
+        
+        .upload-subtext {
+            color: #777;
+            margin-bottom: 20px;
+        }
+        
+        .browse-btn {
+            background: linear-gradient(to right, var(--primary-pink), var(--light-pink));
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .browse-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(255, 42, 109, 0.3);
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        .preview-section {
+            display: none;
+            width: 100%;
+            max-width: 1000px;
+            margin-top: 40px;
+        }
+        
+        .preview-title {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: var(--dark-blue);
+            text-align: center;
+        }
+        
+        .image-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .image-box {
+            flex: 1;
+            min-width: 300px;
+            max-width: 450px;
+        }
+        
+        .image-label {
+            display: block;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark-blue);
+        }
+        
+        .preview-image {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 5px solid white;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .action-btn {
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .remove-btn {
+            background: linear-gradient(to right, var(--primary-pink), var(--light-pink));
+            color: white;
+        }
+        
+        .download-btn {
+            background: linear-gradient(to right, var(--neon-blue), #5d9bff);
+            color: white;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* History Page */
+        .history-page {
+            display: none;
+            flex-direction: column;
+            padding: 40px 20px;
+            flex: 1;
+        }
+        
+        .history-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+            width: 100%;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .history-item {
+            background-color: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .history-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(255, 42, 109, 0.15);
+        }
+        
+        .history-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 3px solid var(--light-pink);
+        }
+        
+        .history-info {
+            padding: 15px;
+        }
+        
+        .history-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--dark-blue);
+        }
+        
+        .history-date {
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        .no-history {
+            text-align: center;
+            padding: 60px 20px;
+            color: #777;
+            font-size: 1.2rem;
+            grid-column: 1 / -1;
+        }
+        
+        /* Footer */
+        .footer {
+            background: linear-gradient(to right, var(--dark-blue), #1a1a5e);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            margin-top: auto;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .social-link {
+            color: white;
+            font-size: 1.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .social-link:hover {
+            color: var(--neon-blue);
+            transform: translateY(-5px);
+        }
+        
+        .copyright {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            display: none;
+            width: 70px;
+            height: 70px;
+            border: 6px solid rgba(255, 42, 109, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--primary-pink);
+            animation: spin 1s ease-in-out infinite;
+            margin: 30px auto;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .tagline {
+                font-size: 1.2rem;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-links {
+                gap: 15px;
+            }
+            
+            .image-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .login-container {
+                padding: 30px 20px;
+            }
+            
+            .upload-area {
+                padding: 40px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Landing Page -->
+    <div class="landing-page" id="landingPage">
+        <h1 class="logo">Ramgopal BG Remover</h1>
+        <p class="tagline">Remove image backgrounds instantly with our powerful AI tool. Get professional results in seconds!</p>
+        <button class="get-started-btn" id="getStartedBtn">Get Started</button>
+    </div>
+    
+    <!-- Main Application (hidden initially) -->
+    <div class="main-app" id="mainApp">
+        <!-- Header -->
+        <header class="header">
+            <div class="app-logo">Ramgopal BG Remover</div>
+            <div class="nav-links">
+                <a href="#" class="nav-link active" id="removeBgLink">Remove BG</a>
+                <a href="#" class="nav-link" id="historyLink">History</a>
+                <a href="#" class="nav-link" id="logoutLink">Logout</a>
+            </div>
+        </header>
+        
+        <!-- Login Page -->
+        <div class="login-page" id="loginPage">
+            <div class="login-container">
+                <h2 class="login-title">Welcome Back!</h2>
+                <p class="login-subtitle">Sign in to continue using our background removal service</p>
+                
+                <button class="login-btn google-btn" id="googleLoginBtn">
+                    <i class="fab fa-google"></i> Continue with Google
+                </button>
+                
+                <button class="login-btn facebook-btn" id="facebookLoginBtn">
+                    <i class="fab fa-facebook-f"></i> Continue with Facebook
+                </button>
+                
+                <button class="back-btn" id="backToLandingBtn">Back to Home</button>
+            </div>
+        </div>
+        
+        <!-- Remove Background Page -->
+        <div class="remove-bg-page" id="removeBgPage">
+            <h2 class="page-title">Remove Background</h2>
+            <p class="page-subtitle">Upload an image to remove its background automatically. Supports JPG, PNG, and WebP formats.</p>
+            
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <div class="upload-text">Drag & Drop your image here</div>
+                <div class="upload-subtext">or</div>
+                <button class="browse-btn" id="browseBtn">Browse Files</button>
+                <input type="file" id="fileInput" accept="image/*">
+            </div>
+            
+            <div class="spinner" id="loadingSpinner"></div>
+            
+            <div class="preview-section" id="previewSection">
+                <h3 class="preview-title">Preview</h3>
+                <div class="image-container">
+                    <div class="image-box">
+                        <span class="image-label">Original Image</span>
+                        <img id="originalImage" class="preview-image" src="" alt="Original">
+                    </div>
+                    <div class="image-box">
+                        <span class="image-label">Background Removed</span>
+                        <img id="resultImage" class="preview-image" src="" alt="Result">
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="action-btn remove-btn" id="removeBgBtn">Remove Background</button>
+                    <button class="action-btn download-btn" id="downloadBtn">Download Result</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- History Page -->
+        <div class="history-page" id="historyPage">
+            <h2 class="page-title">Your History</h2>
+            <p class="page-subtitle">Previously processed images will appear here</p>
+            
+            <div class="history-container" id="historyContainer">
+                <!-- History items will be added here dynamically -->
+                <div class="no-history" id="noHistoryMessage">No history yet. Start removing backgrounds to see your history here!</div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="social-links">
+                <a href="https://youtube.com/@rghackzone?si=H9dCARlwC3Tn335B" target="_blank" class="social-link">
+                    <i class="fab fa-youtube"></i>
+                </a>
+                <a href="https://www.instagram.com/ramgopal_chaudhary_007?igsh=MTB4czVuOW03YWdqaQ==" target="_blank" class="social-link">
+                    <i class="fab fa-instagram"></i>
+                </a>
+                <a href="https://t.me/boost/bp2nd" target="_blank" class="social-link">
+                    <i class="fab fa-telegram"></i>
+                </a>
+            </div>
+            <div class="copyright">
+                &copy; 2025 Ramgopal BG Remover. All rights reserved.
+            </div>
+        </footer>
+    </div>
+    
+    <script>
+        // DOM Elements
+        const landingPage = document.getElementById('landingPage');
+        const mainApp = document.getElementById('mainApp');
+        const getStartedBtn = document.getElementById('getStartedBtn');
+        const loginPage = document.getElementById('loginPage');
+        const
